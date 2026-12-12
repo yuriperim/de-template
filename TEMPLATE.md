@@ -1,0 +1,35 @@
+# Inicialização do projeto
+
+Este repositório foi criado a partir de um template e ainda não foi inicializado. Siga os passos abaixo (ou peça ao agente: "inicialize o projeto seguindo o TEMPLATE.md") e, ao final, apague este arquivo.
+
+## 1. Defina
+
+- **Nome do projeto** (livre, ex.: Meu Projeto)
+- **Nome do pacote**: letras minúsculas, dígitos e `-` (ex.: `meu-projeto`)
+- **Nome do módulo**: o nome do pacote com `-` trocado por `_` (ex.: `meu_projeto`)
+- **Descrição**: 1–2 frases sobre o problema de negócio
+- **Fase atual**: exploração, MVP ou produção
+- **URL do repositório**
+
+## 2. Substitua
+
+| Arquivo | O que trocar | Pelo quê |
+|---|---|---|
+| `README.md` | título, descrição, `<url-do-repositório>` | nome do projeto, descrição, URL |
+| `AGENTS.md` | título e descrição | nome do projeto, descrição |
+| `AGENTS.md` | `<projeto>` no comando "Rodar local" | nome do módulo |
+| `AGENTS.md` | "Fase atual" | fase escolhida |
+| `pyproject.toml` | campo `name` | nome do pacote |
+| `.env.example` | nome do banco em `DATABASE_URL` (opcional) | nome do módulo |
+
+Não substitua o `<projeto>` dentro de `.agents/skills/`: ali é um marcador genérico.
+
+## 3. Finalize
+
+```bash
+uv sync                      # cria o .venv e o uv.lock com o nome novo
+git rm TEMPLATE.md
+git add -A && git commit -m "Inicializa o projeto a partir do template"
+```
+
+O `uv.lock` entra neste commit: a partir daqui, ele é versionado.

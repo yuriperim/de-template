@@ -1,0 +1,28 @@
+# Lint no commit, para qualquer pessoa ou agente. Ative uma vez: pre-commit install
+# O CI roda exatamente esta configuração. Atualize as versões com: pre-commit autoupdate
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--fix]       # aqui a remoção de imports não usados é segura
+      - id: ruff-format
+
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 4.6.0
+    hooks:
+      - id: sqlfluff-fix
+      - id: sqlfluff-lint
+
+  - repo: local
+    hooks:
+      - id: symlinks-agentes
+        name: symlinks dos agentes apontam para os padrões abertos
+        language: system
+        entry: >-
+          sh -c 'test "$(readlink CLAUDE.md)" = AGENTS.md &&
+          test "$(readlink .claude/skills)" = ../.agents/skills &&
+          test "$(readlink .claude/agents)" = ../.agents/agents ||
+          { echo "Symlink quebrado: veja a seção Symlinks do README"; exit 1; }'
+        pass_filenames: false
+        always_run: true
