@@ -252,7 +252,7 @@ Cron no host chamando o container, com imagem de versão fixa:
 
 ```cron
 # m h dom mon dow
-CRON_TZ=America/Sao_Paulo
+CRON_TZ=<fuso do negócio, ex.: America/Sao_Paulo>
 15 6 * * * timeout 2h docker run --rm --env-file /etc/<projeto>/env <registry>/<projeto>:<versão> <pipeline> >> /var/log/<projeto>/<pipeline>.log 2>&1
 ```
 
