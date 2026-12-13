@@ -1,0 +1,13 @@
+# compose.yaml: Postgres local para desenvolvimento (credenciais iguais às do .env.example)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: usuario
+      POSTGRES_PASSWORD: senha
+      POSTGRES_DB: projeto
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+volumes:
+  pgdata:

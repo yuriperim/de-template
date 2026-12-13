@@ -59,6 +59,7 @@ pyproject.toml, uv.lock        # dependências e regras de lint ([tool.ruff], [t
 .pre-commit-config.yaml        # lint no commit
 .github/workflows/ci.yml       # lint + testes no GitHub Actions
 .env.example                   # variáveis de ambiente esperadas, sem valores
+compose.yaml                   # Postgres local para desenvolvimento
 docs/                          # requisitos, modelo, decisões (ADR)
 ```
 
