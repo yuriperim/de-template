@@ -6,6 +6,7 @@ description: Conduz a decisão de infraestrutura de um projeto de dados a partir
 # Infraestrutura como função de decisão
 
 **Entrada**: `docs/requisitos/` (volume, frescor, consumo, dados pessoais, orçamento, time).
+
 **Saída**: o menor degrau que atende aos requisitos, as decisões dentro dele e os gatilhos **mensuráveis** para subir, registrados num ADR.
 
 Regra: comece no degrau 1 e só suba quando um requisito concreto obrigar. Cite o requisito. "Pode ser que um dia precise" não é gatilho; é um item para a seção de gatilhos do ADR.
@@ -47,16 +48,19 @@ Regra: comece no degrau 1 e só suba quando um requisito concreto obrigar. Cite 
 ## Degrau 2 — Agendador gerenciado no lugar do cron
 
 **Gatilhos**: não se quer manter uma VM só para o cron; precisa de retry e histórico de execuções sem construí-los; o time não quer cuidar de SO.
+
 **Opções**: Cloud Run Jobs + Cloud Scheduler, ECS Scheduled Tasks, Azure Container Apps Jobs, GitHub Actions agendado (cargas pequenas e não críticas). O container e o entrypoint continuam os mesmos.
 
 ## Degrau 3 — Orquestrador
 
 **Gatilhos**: muitos pipelines (por exemplo, mais de ~10) com dependências entre si; backfills frequentes; necessidade de ver estado e lineage num só lugar; várias pessoas operando.
+
 **Opções**: Dagster ou Prefect antes do Airflow (rodam num único container; o Dagster é orientado a assets, o que combina com modelagem orientada a tabelas). Airflow quando já é o padrão da empresa, quando há muitos times e DAGs, ou com serviço gerenciado disponível (MWAA, Cloud Composer, Astronomer), trocando trabalho de provisionamento por custo fixo.
 
 ## Degrau 4 — Warehouse ou plataforma (BigQuery, Snowflake, Databricks…)
 
 **Gatilhos**: consultas de aceite lentas mesmo depois de esgotar o degrau 1, com dados reais; varreduras amplas sobre centenas de GB ou mais; muitos consumidores concorrentes; vários times com necessidade de governança e catálogo; ML e engenharia de dados no mesmo lugar.
+
 **Riscos de custo a modelar antes de decidir**: computação ociosa (clusters e warehouses ligados sem uso: exija auto-suspend ou auto-terminate), compute interativo usado para jobs agendados, recursos superdimensionados para pouco dado, consultas sem filtro de partição em modelos de cobrança por volume lido.
 
 ## Formato da recomendação

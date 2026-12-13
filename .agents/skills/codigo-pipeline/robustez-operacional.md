@@ -112,8 +112,7 @@ No MVP, `start_run`, `finish_run` e `ping` podem não existir ainda; o esqueleto
 
 ## 4. Logs estruturados
 
-Uma linha JSON por evento, em stdout, com contexto fixo (pipeline, data lógica, run_id).
-Sem bibliotecas extras:
+Uma linha JSON por evento, em stdout, com contexto fixo (pipeline, data lógica, run_id). Sem bibliotecas extras:
 
 ```python
 import json

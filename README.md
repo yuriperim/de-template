@@ -28,7 +28,7 @@ A fase atual do projeto e o degrau de infraestrutura estão no topo do `AGENTS.m
 
 Cada demanda passa por quatro etapas. Cada uma é uma skill, e cada skill lê o que a anterior registrou em `docs/`:
 
-1. **Requisitos**: a skill `requisitos-negocio` conduz uma entrevista e registra métricas, fontes, frescor e as *consultas de aceite* (as perguntas que os dados precisam responder) em `docs/requisitos/<domínio>.md`.
+1. **Requisitos**: a skill `requisitos-negocio` conduz uma entrevista e registra métricas, fontes, frescor e as *consultas de aceite* (as perguntas que os dados precisam responder) em `docs/requisitos/<dominio>.md`.
 2. **Modelo de dados**: a skill `modelagem-dados` parte das consultas de aceite e gera as migrations e o diagrama em `docs/modelo/`.
 3. **Infraestrutura**: a skill `infra-dados` escolhe o menor degrau que atende aos requisitos e registra a decisão, com os gatilhos para evoluir, num ADR em `docs/decisoes/`.
 4. **Código**: ao pedir a implementação (citando as consultas de aceite, por exemplo "implemente C1 e C2"), a skill `codigo-pipeline` é usada, e o código é revisado com o checklist do revisor antes de ser considerado pronto.

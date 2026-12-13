@@ -79,6 +79,6 @@ Padrões e trechos prontos em [robustez-operacional.md](robustez-operacional.md)
 
 ## Ao terminar
 
-1. Rode os testes e o lint (`pre-commit run --all-files`, se configurado).
+1. Rode os testes e o lint (`uvx pre-commit run --all-files`, se configurado).
 2. Revise com o checklist de `.agents/agents/revisor-pipeline.md`: como subagent `revisor-pipeline`, se o agente suportar; senão, numa etapa separada, relendo o código do zero contra o checklist. Trate os achados antes de declarar pronto.
 3. Se o pipeline ou o modelo mudou, atualize `docs/` e os comandos no `AGENTS.md`.

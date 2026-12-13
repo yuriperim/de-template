@@ -26,7 +26,7 @@ Princípio: o modelo existe para responder às consultas de aceite de forma **co
    - `staging`: tipos corretos, nomes padronizados, deduplicação. Sem regra de negócio.
    - `marts`: modelo de consumo, com as regras de negócio.
    - `ops`: controle operacional (execuções, watermarks). Ver a skill `codigo-pipeline`.
-   Na fase de exploração, `raw` + `marts` podem bastar. Registre se pular `staging`.
+   - Na fase de exploração, `raw` + `marts` podem bastar. Registre se pular `staging`.
 5. **Chaves**: preserve sempre a chave natural com `UNIQUE`; é ela que garante a idempotência do upsert. Use surrogate key (`bigint generated always as identity`) em dimensões com histórico (SCD2) ou com chave natural composta ou instável.
 6. **Histórico de dimensões**: SCD1 (sobrescreve) por padrão. SCD2 só quando uma consulta de aceite precisa do valor que o atributo tinha na data do evento, e não do valor atual ("<medida> por <atributo da dimensão> vigente na data do evento").
 7. **Tipos**: `numeric(p,s)` para dinheiro, `timestamptz` para instantes, `date` para datas de calendário, `text` em vez de `varchar(n)` arbitrário, `boolean` para flags.
