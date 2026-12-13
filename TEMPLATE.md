@@ -15,13 +15,14 @@ Este repositório foi criado a partir de um template e ainda não foi inicializa
 
 | Arquivo | O que trocar | Pelo quê |
 |---|---|---|
-| `README.md` | título, descrição, `<url-do-repositório>` | nome do projeto, descrição, URL |
+| `README.md` | título, descrição, `<url-do-repositório>` e `<repositório>` | nome do projeto, descrição, URL, nome do repositório |
 | `AGENTS.md` | título e descrição | nome do projeto, descrição |
 | `AGENTS.md` | `<projeto>` no comando "Rodar local" | nome do módulo |
 | `AGENTS.md` | "Fase atual" | fase escolhida |
 | `pyproject.toml` | campo `name` | nome do pacote |
 | `.env.example` | nome do banco em `DATABASE_URL` (opcional) | nome do módulo |
 | `compose.yaml` | `POSTGRES_DB` (opcional) | nome do módulo |
+| `LICENSE` | titular e ano, ou o arquivo inteiro | seu nome e o ano atual; em projeto privado, de cliente ou de empregador, apague o arquivo ou troque pela licença adequada |
 
 Não substitua o `<projeto>` dentro de `.agents/skills/`: ali é um marcador genérico.
 
