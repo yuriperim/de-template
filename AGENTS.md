@@ -1,5 +1,7 @@
 # Projeto: <nome do projeto>
 
+> Se existir `TEMPLATE.md` na raiz, o projeto ainda não foi inicializado: siga esse arquivo antes de qualquer outra tarefa.
+
 <descrição em 1–2 frases: que problema de negócio o projeto resolve>
 
 ## Fase atual: exploração
