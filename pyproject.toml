@@ -13,21 +13,21 @@ dev = [
 
 [tool.ruff]
 line-length = 120
-# target-version is omitted: ruff takes it from [project] requires-python
+# target-version omitido: o ruff o obtém de requires-python em [project]
 
 [tool.ruff.lint]
-# E/F: basic errors · I: imports · B: common bugs · UP: modern syntax
-# S: security (bandit): catches SQL built from strings (S608), hardcoded secrets (S105)
-# BLE: blind except · SIM: simplifications
+# E/F: erros básicos · I: imports · B: bugs comuns · UP: sintaxe moderna
+# S: segurança (bandit): detecta SQL montado com strings (S608), segredos no código (S105)
+# BLE: except genérico · SIM: simplificações
 select = ["E", "F", "I", "B", "UP", "S", "BLE", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]  # assert is normal in tests
+"tests/**" = ["S101"]  # assert é normal em testes
 
 [tool.sqlfluff.core]
 dialect = "postgres"
 max_line_length = 120
-# psycopg-style parameters: %s and %(name)s
+# parâmetros no estilo psycopg: %s e %(name)s
 templater = "placeholder"
 
 [tool.sqlfluff.templater.placeholder]
