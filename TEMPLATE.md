@@ -20,18 +20,21 @@ Este repositório foi criado a partir de um template e ainda não foi inicializa
 | `AGENTS.md` | `<projeto>` no comando "Rodar local" | nome do módulo |
 | `AGENTS.md` | "Fase atual" | fase escolhida |
 | `pyproject.toml` | campo `name` | nome do pacote |
+| `src/nome_do_projeto/` | nome da pasta (renomeie com `git mv`) | nome do módulo |
 | `.env.example` | nome do banco em `DATABASE_URL` (opcional) | nome do módulo |
 | `compose.yaml` | `POSTGRES_DB` (opcional) | nome do módulo |
 | `LICENSE` | titular e ano, ou o arquivo inteiro | seu nome e o ano atual; em projeto privado, de cliente ou de empregador, apague o arquivo ou troque pela licença adequada |
+
+O nome da pasta em `src/` não é estético: o build (`uv_build`) procura o módulo exatamente em `src/<nome do pacote com - trocado por _>/` e o `uv sync` falha se não o encontrar.
 
 Não substitua o `<projeto>` dentro de `.agents/skills/`: ali é um marcador genérico.
 
 ## 3. Finalize
 
 ```bash
-uv sync                      # cria o .venv e o uv.lock com o nome novo
+uv sync                      # cria o .venv e atualiza o uv.lock com o nome novo
 git rm TEMPLATE.md
 git add -A && git commit -m "Inicializa o projeto a partir do template"
 ```
 
-O `uv.lock` entra neste commit: a partir daqui, ele é versionado.
+O `uv.lock` vem versionado do template, com as versões testadas. O `uv sync` acima só troca o nome do projeto nele; para trazer as ferramentas às versões mais novas, rode `uv lock --upgrade` antes do commit.

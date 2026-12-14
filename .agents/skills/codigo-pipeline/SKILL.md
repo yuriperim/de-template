@@ -74,7 +74,7 @@ Padrões e trechos prontos em [robustez-operacional.md](robustez-operacional.md)
 - SQL sempre parametrizado (`%s` com parâmetros; `psycopg.sql.Identifier` para nomes dinâmicos). Nunca f-string ou concatenação com valor externo.
 - Um usuário de banco por pipeline, com o mínimo: `SELECT` nas fontes, `INSERT`/`UPDATE`/`DELETE` nos destinos, sem DDL (DDL só via migrations, com outro usuário).
 - Não logue connection strings, tokens nem payloads com PII.
-- Dependências fixadas (`uv.lock` versionado; no Docker, `uv sync --locked --no-dev`), imagem base com versão fixa, container sem root.
+- Dependências fixadas (`uv.lock` versionado; no Docker, `uv sync --locked --no-dev --no-editable`), imagem base com versão fixa, container sem root.
 - TLS em conexões com bancos e APIs fora da rede local (`sslmode=require` ou mais forte).
 
 ## Ao terminar

@@ -4,12 +4,21 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = []
 
+[build-system]
+# Torna o projeto um pacote instalável: o uv instala src/<módulo> no .venv (editável),
+# e `python -m <módulo>` funciona de qualquer pasta. O módulo deve estar em src/<name com - trocado por _>/.
+requires = ["uv_build>=0.11.32,<0.12"]
+build-backend = "uv_build"
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
     "sqlfluff>=4.6.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120

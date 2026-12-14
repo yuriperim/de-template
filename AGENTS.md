@@ -34,7 +34,7 @@ Cada etapa lê a saída da anterior. Se ela não existir, pergunte antes de supo
 ## Dependências: uv
 - `pyproject.toml` declara as dependências; `uv.lock` é versionado e é a versão em uso.
 - Adicionar: `uv add <pacote>` (ferramenta de desenvolvimento: `uv add --dev <pacote>`). Nunca edite o `uv.lock` à mão nem use `pip install` no projeto.
-- No Dockerfile, instale com `uv sync --locked --no-dev`.
+- No Dockerfile, instale com `uv sync --locked --no-dev --no-editable` (o pacote é copiado para o ambiente; a imagem final não depende de `src/`).
 
 ## Comandos
 <!-- Preencha conforme o projeto evoluir -->
