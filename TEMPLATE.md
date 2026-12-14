@@ -21,8 +21,7 @@ Este repositório foi criado a partir de um template e ainda não foi inicializa
 | `AGENTS.md` | "Fase atual" | fase escolhida |
 | `pyproject.toml` | campo `name` | nome do pacote |
 | `src/nome_do_projeto/` | nome da pasta (renomeie com `git mv`) | nome do módulo |
-| `.env.example` | nome do banco em `DATABASE_URL` (opcional) | nome do módulo |
-| `compose.yaml` | `POSTGRES_DB` (opcional) | nome do módulo |
+| `.env.example` e `compose.yaml` | nome do banco: em `DATABASE_URL` e em `POSTGRES_DB` (opcional; troque nos dois ou em nenhum) | nome do módulo |
 | `LICENSE` | titular e ano, ou o arquivo inteiro | seu nome e o ano atual; em projeto privado, de cliente ou de empregador, apague o arquivo ou troque pela licença adequada |
 
 O nome da pasta em `src/` não é estético: o build (`uv_build`) procura o módulo exatamente em `src/<nome do pacote com - trocado por _>/` e o `uv sync` falha se não o encontrar.

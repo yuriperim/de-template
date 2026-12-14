@@ -6,8 +6,13 @@ services:
       POSTGRES_USER: usuario
       POSTGRES_PASSWORD: senha
       POSTGRES_DB: projeto
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]  # só nesta máquina, não na rede
     volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U usuario"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   pgdata:

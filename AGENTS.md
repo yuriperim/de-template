@@ -38,6 +38,6 @@ Cada etapa lê a saída da anterior. Se ela não existir, pergunte antes de supo
 
 ## Comandos
 <!-- Preencha conforme o projeto evoluir -->
-- Rodar local: `docker compose up -d db && uv run python -m <projeto> <pipeline> --date AAAA-MM-DD`
+- Rodar local: `docker compose up -d --wait db && uv run python -m <projeto> <pipeline> --date AAAA-MM-DD`
 - Testes: `uv run pytest`
 - Lint (o mesmo que roda no commit e no CI): `uvx pre-commit run --all-files`

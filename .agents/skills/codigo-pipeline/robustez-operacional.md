@@ -69,7 +69,7 @@ from zoneinfo import ZoneInfo
 
 from . import ops
 from .config import settings
-from .pipelines import REGISTRY  # dict simples: {"<pipeline>": <modulo>.run, ...}
+from .pipelines import PIPELINES  # dict literal: {"<pipeline>": <modulo>.run, ...}
 
 
 def default_logical_date() -> date:
@@ -78,7 +78,7 @@ def default_logical_date() -> date:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("pipeline", choices=REGISTRY)
+    parser.add_argument("pipeline", choices=PIPELINES)
     parser.add_argument("--date", type=date.fromisoformat, default=None)
     args = parser.parse_args()
     logical_date = args.date or default_logical_date()
@@ -91,7 +91,7 @@ def main() -> int:
         ops.ping("/start")
         run_id = ops.start_run(conn, args.pipeline, logical_date)
         try:
-            rows = REGISTRY[args.pipeline](conn, logical_date)
+            rows = PIPELINES[args.pipeline](conn, logical_date)
         except Exception as exc:
             log.exception("falha no pipeline")
             ops.finish_run(conn, run_id, "failed", error=repr(exc)[:2000])
@@ -116,9 +116,12 @@ No MVP, `start_run`, `finish_run` e `ping` podem não existir ainda; o esqueleto
 Uma linha JSON por evento, em stdout, com contexto fixo (pipeline, data lógica, run_id). Sem bibliotecas extras:
 
 ```python
+# src/<projeto>/ops.py
 import json
 import logging
 import sys
+
+from .config import settings
 
 
 class JsonFormatter(logging.Formatter):
@@ -148,7 +151,7 @@ def get_logger(**ctx) -> logging.LoggerAdapter:
         handler = logging.StreamHandler(sys.stdout)
         handler.setFormatter(JsonFormatter())
         logger.addHandler(handler)
-        logger.setLevel(logging.INFO)
+        logger.setLevel(settings.log_level)  # LOG_LEVEL: DEBUG, INFO, WARNING...
     return _ContextAdapter(logger, ctx)
 ```
 
@@ -188,6 +191,7 @@ CREATE TABLE ops.watermarks (
 O alerta mais importante é o de **job que não rodou**: cron parado, máquina desligada, container que nem subiu. Um serviço de heartbeat (healthchecks.io, ou a versão self-hosted) alerta quando o ping de sucesso não chega no período esperado.
 
 ```python
+# src/<projeto>/ops.py (continuação)
 import urllib.request
 
 
@@ -238,14 +242,17 @@ Asserts em SQL derivados dos requisitos. A falha de uma checagem crítica derrub
 ```python
 CHECKS = {
     "carga não vazia": "SELECT count(*) > 0 FROM marts.<tabela_fato> WHERE <coluna_data>::date = %(d)s",
-    "grão único": "SELECT count(*) = count(DISTINCT (<colunas_do_grão>)) FROM marts.<tabela_fato>",
-    "obrigatória sem nulo": "SELECT count(*) = 0 FROM marts.<tabela_fato> WHERE <coluna_obrigatória> IS NULL",
+    "<coluna> preenchida": (
+        "SELECT count(*) = 0 FROM marts.<tabela_fato> WHERE <coluna_data>::date = %(d)s AND <coluna> IS NULL"
+    ),
 }
 
 for nome, sql in CHECKS.items():
     if not conn.execute(sql, {"d": logical_date}).fetchone()[0]:
         raise RuntimeError(f"checagem falhou: {nome}")
 ```
+
+Filtre sempre pela data lógica: a checagem custa o mesmo todo dia, em vez de crescer com a tabela. Não cheque o que uma constraint já garante: o grão é garantido pela `UNIQUE` exigida em `modelagem-dados`, e uma coluna sempre obrigatória leva `NOT NULL`. Checagem é para o que o esquema não expressa, como uma coluna que pode ser nula na origem mas não deveria vir nula para o dia carregado.
 
 Comece com poucas checagens, ligadas ao que quebraria uma consulta de aceite. Volume dentro de uma faixa esperada (comparado à média recente) é a próxima checagem a adicionar.
 
