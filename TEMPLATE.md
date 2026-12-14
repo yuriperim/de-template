@@ -33,6 +33,7 @@ Não substitua o `<projeto>` dentro de `.agents/skills/`: ali é um marcador gen
 
 ```bash
 uv sync                      # cria o .venv e atualiza o uv.lock com o nome novo
+uv tool install pre-commit && pre-commit install   # lint e segredos já no commit de inicialização
 git rm TEMPLATE.md
 git add -A && git commit -m "Inicializa o projeto a partir do template"
 ```

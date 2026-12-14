@@ -1,21 +1,35 @@
 # Lint no commit, para qualquer pessoa ou agente. Ative uma vez: pre-commit install
-# O CI roda exatamente esta configuração. Atualize as versões com: pre-commit autoupdate
+# O CI roda exatamente esta configuração.
+# ruff e sqlfluff rodam pelo uv: a versão é a do uv.lock, a mesma dos hooks do agente.
+# Atualize-os com: uv lock --upgrade-package ruff --upgrade-package sqlfluff
+# Os demais repositórios (gitleaks) se atualizam com: pre-commit autoupdate
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
-    hooks:
-      - id: ruff-check
-        args: [--fix]       # aqui a remoção de imports não usados é segura
-      - id: ruff-format
-
-  - repo: https://github.com/sqlfluff/sqlfluff
-    rev: 4.6.0
-    hooks:
-      - id: sqlfluff-fix
-      - id: sqlfluff-lint
-
   - repo: local
     hooks:
+      - id: ruff-check
+        name: ruff check
+        language: system
+        entry: uv run --locked ruff check --fix  # aqui a remoção de imports não usados é segura
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: uv run --locked ruff format
+        types_or: [python, pyi]
+        require_serial: true
+      - id: sqlfluff-fix
+        name: sqlfluff fix
+        language: system
+        entry: uv run --locked sqlfluff fix --show-lint-violations --disable-progress-bar
+        types: [sql]
+        require_serial: true
+      - id: sqlfluff-lint
+        name: sqlfluff lint
+        language: system
+        entry: uv run --locked sqlfluff lint --disable-progress-bar
+        types: [sql]
+        require_serial: true
       - id: symlinks-agentes
         name: symlinks dos agentes apontam para os padrões abertos
         language: system
@@ -26,3 +40,9 @@ repos:
           { echo "Symlink quebrado: veja a seção Symlinks do README"; exit 1; }'
         pass_filenames: false
         always_run: true
+
+  # Segredos (tokens, chaves, senhas) no que vai ser commitado.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

@@ -16,7 +16,7 @@ Antes de escrever, leia a **Fase atual** e o **Degrau de infra** no `AGENTS.md`.
 | Testes     | nenhum; valide olhando os dados | testes das transformações (pytest); 1 teste ponta a ponta com Postgres em container | testes das transformações (pytest); 1 teste ponta a ponta com Postgres em container; checagens de qualidade de dados dentro do pipeline |
 | Robustez   | nenhuma exigência | idempotência; lock; exit code; logs estruturados | idempotência; lock; exit code; logs estruturados; dead man's switch; retry em I/O; timeouts; tabela de execuções |
 | Segurança  | `.env` local fora do git | `.env` local fora do git; usuário de banco próprio com menor privilégio | usuário de banco próprio com menor privilégio; segredos injetados pelo ambiente (sem `.env` em produção); imagem não-root; dependências fixadas |
-| Verificação automática | hooks do agente (lint a cada edição) | hooks do agente; pre-commit (`uv tool install pre-commit && pre-commit install`), cobrindo edição manual | hooks do agente; pre-commit; CI barrando o merge (`.github/workflows/ci.yml`) |
+| Verificação automática | hooks do agente (lint a cada edição); pre-commit (lint e segredos em todo commit, inclusive edição manual) | hooks do agente; pre-commit | hooks do agente; pre-commit; CI barrando o merge (`.github/workflows/ci.yml`) |
 
 Ao mudar de fase, o código **não é reescrito**: recebe o que a nova fase exige a mais.
 
@@ -79,6 +79,6 @@ Padrões e trechos prontos em [robustez-operacional.md](robustez-operacional.md)
 
 ## Ao terminar
 
-1. Rode os testes e o lint (`uvx pre-commit run --all-files`, se configurado).
+1. Rode os testes (se a fase pedir) e o lint (`uvx pre-commit run --all-files`).
 2. Revise com o checklist de `.agents/agents/revisor-pipeline.md`: como subagent `revisor-pipeline`, se o agente suportar; senão, numa etapa separada, relendo o código do zero contra o checklist. Trate os achados antes de declarar pronto.
 3. Se o pipeline ou o modelo mudou, atualize `docs/` e os comandos no `AGENTS.md`.

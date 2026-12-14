@@ -13,14 +13,11 @@ Pré-requisitos: `git`, [`uv`](https://docs.astral.sh/uv/) e Docker. O Python é
 ```bash
 git clone <url-do-repositório> && cd <repositório>
 uv sync                     # cria o .venv com as versões exatas do uv.lock (Python, ruff, sqlfluff, pytest)
+uv tool install pre-commit && pre-commit install   # lint e varredura de segredos em todo commit
 cp .env.example .env        # preencha com os valores locais; o .env nunca é versionado
 ```
 
-A partir da fase de MVP, ative o lint no commit (opcional antes disso):
-
-```bash
-uv tool install pre-commit && pre-commit install
-```
+O `pre-commit install` vale por clone e é feito desde a fase de exploração: é quando há `.env` local e menos cuidado, e o gitleaks impede que um segredo entre no histórico. O que muda por fase é o rigor de testes e robustez, não essa proteção.
 
 A fase atual do projeto e o degrau de infraestrutura estão no topo do `AGENTS.md`. Eles definem quanto rigor de engenharia se espera do código.
 
@@ -56,7 +53,7 @@ CLAUDE.md      -> AGENTS.md            # symlink
 .claude/hooks/                 # só Claude Code: adaptadores finos
 
 pyproject.toml, uv.lock        # dependências e regras de lint ([tool.ruff], [tool.sqlfluff])
-.pre-commit-config.yaml        # lint no commit
+.pre-commit-config.yaml        # lint e varredura de segredos no commit
 .github/workflows/ci.yml       # lint + testes no GitHub Actions
 .env.example                   # variáveis de ambiente esperadas, sem valores
 compose.yaml                   # Postgres local para desenvolvimento
@@ -89,8 +86,10 @@ As regras ficam num lugar só (`pyproject.toml`) e são aplicadas em camadas:
 |--------|-------------|-------|--------------------|
 | Hook de edição (Claude Code) | depois de cada edição do Claude | só o que o Claude edita | avisa, não remove |
 | Hook de fim de resposta (Claude Code) | quando o Claude termina a resposta | `.py` alterados (via git) | remove |
-| pre-commit | em cada `git commit` | todo código, inclusive edição manual | remove |
+| pre-commit | em cada `git commit` | todo código, inclusive edição manual; segredos (gitleaks) | remove |
 | CI | em push e pull request | todo o repositório; não dá para pular | barra o merge |
+
+As versões do ruff e do sqlfluff vêm só do `uv.lock`: os hooks do agente e o pre-commit usam o mesmo `.venv`.
 
 O hook de edição não remove imports porque o agente costuma adicionar o import num passo e usá-lo no seguinte; removê-lo no meio quebraria o passo seguinte.
 
@@ -103,5 +102,5 @@ Se a skill `infra-dados` indicar uma ferramenta nova (orquestrador, warehouse, d
 ## Limites conhecidos
 
 - O hook de segredos é uma rede de segurança para os caminhos comuns, não um sandbox. Se ele não conseguir rodar, não bloqueia nada; quem segura nesse caso é o `permissions.deny` do `.claude/settings.json`. A proteção real é não ter segredos de produção na máquina de desenvolvimento.
-- As versões do ruff e do sqlfluff aparecem em dois lugares: no `uv.lock` (usadas pelos hooks) e no `.pre-commit-config.yaml` (usadas no commit e no CI). Ao atualizar, faça os dois: `uv lock --upgrade-package ruff --upgrade-package sqlfluff` e `pre-commit autoupdate`.
+- As actions do CI (fixadas por SHA), o `rev:` do gitleaks e o `uv.lock` não se atualizam sozinhos. Se o projeto for durar, considere ativar o Renovate ou o Dependabot para receber essas atualizações como pull requests.
 - Preços de infraestrutura não estão embutidos de propósito: a skill `infra-dados` pede consulta aos preços atuais.
