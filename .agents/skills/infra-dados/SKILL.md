@@ -22,6 +22,7 @@ Regra: comece no degrau 1 e só suba quando um requisito concreto obrigar. Cite 
 3. Proponha o degrau e as decisões abaixo, com o raciocínio ligado aos requisitos.
 4. **Custos**: dê uma estimativa mensal por item **somente com base em preços consultados** (pesquise na web ou peça a calculadora do provedor). Não invente preços. Sem acesso, liste os itens de custo e deixe os valores como `[CONSULTAR]`.
 5. Registre o ADR em `docs/decisoes/` (modelo: `docs/decisoes/0000-template.md`) e atualize o "Degrau de infra atual" no `AGENTS.md`.
+6. Na seção "Artefatos de implementação" do ADR, liste os artefatos de deploy que a decisão exige (Dockerfile, job de release, passo de `migrate`, crontab ou definição do agendador). Quem os implementa é a skill `codigo-pipeline`, a partir do MVP. Não os escreva nesta skill nem antes da fase pedir.
 
 ## Degrau 1 — aplicação Python em container + banco de dados Postgres + cron job (padrão)
 
@@ -39,7 +40,7 @@ Regra: comece no degrau 1 e só suba quando um requisito concreto obrigar. Cite 
   - fase de produção: ambiente local, ambiente de produção e, se mudanças de modelo forem frequentes ou arriscadas, ambiente de homologação (cópia do ambiente de produção para testar migrations e backfills antes de aplicá-los). Sem esse risco, dispense a homologação e teste as migrations localmente contra um backup restaurado de produção.
 - **Observabilidade sem stack própria**: logs JSON (arquivo + logrotate, ou o serviço de logs do provedor), dead man's switch e `ops.pipeline_runs` (ver skill `codigo-pipeline`).
 - **Segredos**: arquivo de env com permissão `600` fora do repositório, ou o secret manager do provedor.
-- **Deploy**: CI faz o build da imagem com tag de versão; na VM, atualiza-se a tag no crontab. Sem Kubernetes.
+- **Deploy**: uma tag git `vX.Y.Z` dispara no CI o build e o push da imagem com a mesma versão, num registry com **tags imutáveis** (confirme que o registry oferece). Na VM, roda-se o `migrate` com a imagem nova e atualiza-se a versão no crontab. Detalhes no padrão 10 de `codigo-pipeline/robustez-operacional.md`. Sem Kubernetes.
 - **IaC**: opcional com um ambiente; recomendado a partir de dois (Terraform ou OpenTofu).
 - **Acesso ao banco**: usuários separados para migrations (DDL), para cada pipeline (DML mínimo) e para consumo (somente leitura nos marts).
 

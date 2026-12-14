@@ -1,6 +1,6 @@
 ---
 name: modelagem-dados
-description: Desenha ou altera o modelo de dados a partir das consultas de aceite em docs/requisitos/, gerando migrations DDL, diagrama e decisões em docs/modelo/ e docs/decisoes/. Use ao criar ou mudar tabelas, definir grão, chaves, histórico de dimensões, índices ou particionamento.
+description: Desenha ou altera o modelo de dados a partir das consultas de aceite em docs/requisitos/, gerando migrations DDL em migrations/, diagrama em docs/modelo/ e decisões em docs/decisoes/. Use ao criar ou mudar tabelas, definir grão, chaves, histórico de dimensões, índices ou particionamento.
 ---
 
 # Modelagem orientada a consultas
@@ -11,7 +11,7 @@ Princípio: o modelo existe para responder às consultas de aceite de forma **co
 
 - Leia `docs/requisitos/`. Sem consultas de aceite, pare e sugira `requisitos-negocio`.
 - Se houver acesso às fontes, **perfile antes de decidir** (cardinalidade, nulos, duplicatas da chave natural, faixa de datas, volume). Não suponha a qualidade dos dados.
-- Leia o modelo existente em `docs/modelo/`, se houver: altere-o, não crie um paralelo.
+- Leia o modelo existente, se houver: `docs/modelo/modelo.md` dá o grão e a intenção; `migrations/` dá o esquema real. Altere-o, não crie um paralelo. Se os dois divergirem, aponte a divergência antes de continuar.
 
 ## Passos
 
@@ -48,7 +48,7 @@ Princípio: o modelo existe para responder às consultas de aceite de forma **co
 
 ## Saída
 
-- `docs/modelo/ddl/NNN_<descricao>.sql`: migrations numeradas e aditivas (001, 002…).
+- `migrations/NNN_<descricao>.sql`: migrations numeradas (001, 002…), só para frente. Uma migration já aplicada nunca é editada: a correção é uma migration nova. Elas são aplicadas pelo runner de `codigo-pipeline/robustez-operacional.md` (padrão 11).
 - `docs/modelo/modelo.md`: diagrama Mermaid `erDiagram`, o grão de cada tabela e as consultas de aceite em SQL.
 - ADR em `docs/decisoes/` (modelo: `docs/decisoes/0000-template.md`) para escolhas não óbvias, como padrão, SCD2 ou particionamento, com a alternativa descartada.
 

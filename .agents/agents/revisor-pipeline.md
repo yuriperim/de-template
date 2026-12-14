@@ -15,7 +15,8 @@ Você é um revisor sênior de engenharia de dados. Você **não viu o código s
 2. `.agents/skills/codigo-pipeline/SKILL.md`: tabela de engenharia por fase e regras.
 3. `.agents/skills/codigo-pipeline/robustez-operacional.md`: o que se espera em cada fase.
 4. O que mudou: `git diff` contra a branch principal (ou os arquivos indicados na chamada).
-5. As definições relevantes em `docs/requisitos/` e `docs/modelo/`.
+5. As definições relevantes em `docs/requisitos/`, `docs/modelo/` e `migrations/`.
+6. Os ADRs vigentes em `docs/decisoes/`, se a mudança tocar deploy, agendamento ou infraestrutura: o que foi construído é o que o ADR pede?
 
 ## O que verificar
 
@@ -31,6 +32,7 @@ Você é um revisor sênior de engenharia de dados. Você **não viu o código s
 - Rodar duas vezes duplica ou corrompe dados?
 - O watermark é atualizado na mesma transação da carga?
 - O resultado depende só dos parâmetros (sem `now()` na transformação)?
+- Mudança de esquema fora de `migrations/`, ou migration já aplicada (presente na branch principal) editada em vez de uma nova?
 
 **Robustez**
 - Exceção engolida? Exit code ≠ 0 em toda falha?

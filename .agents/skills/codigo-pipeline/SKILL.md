@@ -12,7 +12,7 @@ Antes de escrever, leia a **Fase atual** e o **Degrau de infra** no `AGENTS.md`.
 |            | Exploração | MVP | Produção |
 |------------|------------|-----|----------|
 | Objetivo   | descobrir se funciona | rodar sozinho todo dia | rodar sem você |
-| Estrutura  | um script; notebook ok | módulos por responsabilidade (abaixo) | módulos por responsabilidade; migrations versionadas |
+| Estrutura  | um script; notebook ok | módulos por responsabilidade (abaixo); migrations aplicadas pelo `migrate` | módulos por responsabilidade; migrations aplicadas pelo `migrate` |
 | Testes     | nenhum; valide olhando os dados | testes das transformações (pytest); 1 teste ponta a ponta com Postgres em container | testes das transformações (pytest); 1 teste ponta a ponta com Postgres em container; checagens de qualidade de dados dentro do pipeline |
 | Robustez   | nenhuma exigência | idempotência; lock; exit code; logs estruturados | idempotência; lock; exit code; logs estruturados; dead man's switch; retry em I/O; timeouts; tabela de execuções |
 | Segurança  | `.env` local fora do git | `.env` local fora do git; usuário de banco próprio com menor privilégio | usuário de banco próprio com menor privilégio; segredos injetados pelo ambiente (sem `.env` em produção); imagem não-root; dependências fixadas |
@@ -30,10 +30,12 @@ src/<projeto>/
   load.py               # escrita idempotente
   ops.py                # lock, registro de execução, healthcheck, logs
   pipelines/<nome>.py   # compõe extract → transform → load numa função run()
+  migrate.py            # aplica migrations/: python -m <projeto>.migrate
   __main__.py           # CLI: python -m <projeto> <pipeline> [--date AAAA-MM-DD]
+migrations/             # DDL numerado, gerado pela skill modelagem-dados
 sql/                    # transformações SQL versionadas
 tests/
-Dockerfile
+Dockerfile              # a partir do MVP, conforme o ADR de infra
 ```
 
 **Regra central**: `pipelines/<nome>.run(logical_date)` não sabe quem o chamou. Cron, execução manual, backfill ou um orquestrador futuro chamam o mesmo entrypoint com os mesmos parâmetros. Isso torna barato subir de degrau: trocar o cron por um orquestrador vira escrever um arquivo de definição, não reescrever o pipeline.
@@ -66,7 +68,7 @@ Dockerfile
 
 ## Robustez operacional
 
-Padrões e trechos prontos em [robustez-operacional.md](robustez-operacional.md): idempotência, lock contra execução sobreposta, tabela de execuções, watermark, dead man's switch, retry, timeouts, logs estruturados, exit codes, checagens de qualidade e cron. Leia esse arquivo ao implementar o entrypoint, a carga ou o agendamento.
+Padrões e trechos prontos em [robustez-operacional.md](robustez-operacional.md): idempotência, lock contra execução sobreposta, tabela de execuções, watermark, dead man's switch, retry, timeouts, logs estruturados, exit codes, checagens de qualidade, cron, releases e migrations. Leia esse arquivo ao implementar o entrypoint, a carga, o agendamento, o deploy ou o `migrate`.
 
 ## Segurança
 
@@ -82,3 +84,14 @@ Padrões e trechos prontos em [robustez-operacional.md](robustez-operacional.md)
 1. Rode os testes (se a fase pedir) e o lint (`uvx pre-commit run --all-files`).
 2. Revise com o checklist de `.agents/agents/revisor-pipeline.md`: como subagent `revisor-pipeline`, se o agente suportar; senão, numa etapa separada, relendo o código do zero contra o checklist. Trate os achados antes de declarar pronto.
 3. Se o pipeline ou o modelo mudou, atualize `docs/` e os comandos no `AGENTS.md`.
+
+## Deploy (do MVP em diante)
+
+Os artefatos de deploy saem do ADR de infra vigente em `docs/decisoes/`, não de suposição. Ao entrar no MVP, implemente o que o ADR pede, tipicamente:
+
+- `Dockerfile`: imagem base com versão fixa, `uv sync --locked --no-dev --no-editable`, `migrations/` copiado, usuário não-root;
+- job de release no CI: build e push com a tag semântica da release (padrão 10 de [robustez-operacional.md](robustez-operacional.md));
+- o passo de `migrate` antes de trocar a versão;
+- crontab ou definição do agendador.
+
+Sem ADR de infra, pergunte antes de escolher registry, agendador ou onde o job roda.

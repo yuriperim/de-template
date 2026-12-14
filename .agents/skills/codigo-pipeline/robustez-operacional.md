@@ -13,7 +13,8 @@ Padrões para um job que roda sozinho e falha de forma **visível** e **recuper�
 | 7. Retry com backoff | Produção |
 | 8. Timeouts | Produção |
 | 9. Checagens de qualidade | Produção |
-| 10. Agendamento com cron | MVP |
+| 10. Agendamento com cron e releases | MVP |
+| 11. Migrations | MVP |
 
 Os nomes entre `<...>` são marcadores: substitua pelos nomes do modelo em `docs/modelo/`. Os trechos mostram o padrão, não tabelas reais deste projeto.
 
@@ -155,6 +156,8 @@ Registre início e fim de cada etapa, com linhas processadas e duração. Nunca 
 
 ## 5. Tabela de execuções e watermark
 
+Este DDL entra como uma migration em `migrations/` (padrão 11), como qualquer outra tabela. O `migrate` já cria o schema `ops`.
+
 ```sql
 CREATE SCHEMA IF NOT EXISTS ops;
 
@@ -246,7 +249,7 @@ for nome, sql in CHECKS.items():
 
 Comece com poucas checagens, ligadas ao que quebraria uma consulta de aceite. Volume dentro de uma faixa esperada (comparado à média recente) é a próxima checagem a adicionar.
 
-## 10. Agendamento com cron
+## 10. Agendamento com cron e releases
 
 Cron no host chamando o container, com imagem de versão fixa:
 
@@ -261,3 +264,82 @@ CRON_TZ=<fuso do negócio, ex.: America/Sao_Paulo>
 - Nunca use a tag `latest`: a versão no crontab é a versão em produção. Deploy é atualizar a tag.
 - O arquivo de env fica fora do repositório, com permissão `600`.
 - Configure `logrotate` para `/var/log/<projeto>/`.
+
+**Releases** (versionamento semântico, tags imutáveis):
+
+- Uma release é uma tag git `vX.Y.Z`. O job de release do CI faz build e push de `<registry>/<projeto>:X.Y.Z` e falha se a tag for diferente da versão do `pyproject.toml` (`uv version --short`). Commits entre releases não publicam imagem.
+- O registry precisa ter **imutabilidade de tags** ativada: uma tag publicada nunca aponta para outra imagem. Se uma release sair errada, a correção é uma nova versão de patch. Confirme que o registry escolhido oferece isso e registre no ADR de infra.
+- O que cada parte da versão significa num projeto de dados:
+  - **major**: mudança destrutiva no contrato dos marts (remover ou renomear coluna, mudar tipo ou grão), ou seja, a fase de contração do expandir e contrair;
+  - **minor**: pipeline, tabela ou coluna nova;
+  - **patch**: correção sem mudança de esquema.
+- Deploy: rodar o `migrate` (padrão 11) com a imagem nova e, só depois, trocar a versão no crontab.
+
+## 11. Migrations
+
+O esquema é alterado só por arquivos SQL numerados em `migrations/` (`001_<descricao>.sql`, `002_...`), gerados pela skill `modelagem-dados`. Só para frente: corrigir uma migration aplicada é escrever outra. Um runner pequeno, sem dependência nova, registra o que já foi aplicado.
+
+Na fase de exploração o runner ainda não existe: aplique os arquivos em ordem com `psql -v ON_ERROR_STOP=1 -f <arquivo>` contra o banco local. Ao entrar no MVP, recrie o banco local e passe a usar o `migrate`, para que `ops.schema_migrations` registre tudo desde a 001.
+
+```python
+# src/<projeto>/migrate.py — rode com: python -m <projeto>.migrate
+import hashlib
+import sys
+import zlib
+from pathlib import Path
+
+from . import ops
+
+MIGRATIONS_DIR = Path("migrations")
+NO_TRANSACTION = "-- no-transaction"
+RECORD = "INSERT INTO ops.schema_migrations (version, checksum) VALUES (%s, %s)"
+
+
+def checksum(sql: str) -> str:
+    # Ignora espaços e caixa: reformatar com o sqlfluff não conta como alteração.
+    return hashlib.sha256("".join(sql.lower().split()).encode()).hexdigest()
+
+
+def migrate(conn) -> list[str]:
+    """Aplica em ordem as migrations pendentes. Espera conexão em autocommit."""
+    conn.execute("SET statement_timeout = 0")  # DDL em tabela grande pode passar do limite dos pipelines
+    if not conn.execute("SELECT pg_try_advisory_lock(%s)", (zlib.crc32(b"migrate"),)).fetchone()[0]:
+        raise RuntimeError("outro migrate em andamento")
+    conn.execute("CREATE SCHEMA IF NOT EXISTS ops")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS ops.schema_migrations ("
+        " version text PRIMARY KEY, checksum text NOT NULL,"
+        " applied_at timestamptz NOT NULL DEFAULT now())"
+    )
+    applied = dict(conn.execute("SELECT version, checksum FROM ops.schema_migrations").fetchall())
+    done = []
+    for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        sql = path.read_text(encoding="utf-8")
+        digest = checksum(sql)
+        if path.name in applied:
+            if applied[path.name] != digest:
+                raise RuntimeError(f"{path.name} mudou depois de aplicada; escreva uma migration nova")
+            continue
+        if sql.lstrip().startswith(NO_TRANSACTION):
+            conn.execute(sql)  # um único comando, ex.: CREATE INDEX CONCURRENTLY
+            conn.execute(RECORD, (path.name, digest))
+        else:
+            with conn.transaction():  # o arquivo inteiro e o registro, tudo ou nada
+                conn.execute(sql)
+                conn.execute(RECORD, (path.name, digest))
+        done.append(path.name)
+    return done
+
+
+if __name__ == "__main__":
+    with ops.connect() as conn:
+        for name in migrate(conn):
+            print(f"aplicada: {name}")
+    sys.exit(0)
+```
+
+- Rode com o **usuário de DDL** (o mesmo `DATABASE_URL`, com outro valor no ambiente do migrate), nunca com o usuário do pipeline.
+- Qualquer erro derruba o comando com exit code ≠ 0, e a migration que falhou é desfeita por inteiro. As anteriores continuam aplicadas.
+- Arquivo que começa com `-- no-transaction` roda fora de transação e deve ter **um único comando**, porque o Postgres trata vários comandos enviados juntos como uma transação implícita.
+- Na imagem, copie `migrations/` para o diretório de trabalho: o `migrate` da release usa os arquivos da própria release.
+- **Trocar este runner** por uma ferramenta exige ADR. Gatilhos: down migrations obrigatórias, vários serviços no mesmo banco, dependências entre mudanças. Opções: dbmate (binário único, SQL puro), Sqitch, Flyway. O Alembic exige o esquema declarado em Python (SQLAlchemy), que viraria uma segunda fonte de verdade ao lado do DDL; faz sentido se o time já usa SQLAlchemy.

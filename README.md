@@ -26,7 +26,7 @@ A fase atual do projeto e o degrau de infraestrutura estão no topo do `AGENTS.m
 Cada demanda passa por quatro etapas. Cada uma é uma skill, e cada skill lê o que a anterior registrou em `docs/`:
 
 1. **Requisitos**: a skill `requisitos-negocio` conduz uma entrevista e registra métricas, fontes, frescor e as *consultas de aceite* (as perguntas que os dados precisam responder) em `docs/requisitos/<dominio>.md`.
-2. **Modelo de dados**: a skill `modelagem-dados` parte das consultas de aceite e gera as migrations e o diagrama em `docs/modelo/`.
+2. **Modelo de dados**: a skill `modelagem-dados` parte das consultas de aceite e gera as migrations em `migrations/` e o diagrama em `docs/modelo/`.
 3. **Infraestrutura**: a skill `infra-dados` escolhe o menor degrau que atende aos requisitos e registra a decisão, com os gatilhos para evoluir, num ADR em `docs/decisoes/`.
 4. **Código**: ao pedir a implementação (citando as consultas de aceite, por exemplo "implemente C1 e C2"), a skill `codigo-pipeline` é usada, e o código é revisado com o checklist do revisor antes de ser considerado pronto.
 
@@ -52,12 +52,14 @@ CLAUDE.md      -> AGENTS.md            # symlink
 .claude/settings.json          # só Claude Code: permissões e hooks
 .claude/hooks/                 # só Claude Code: adaptadores finos
 
+src/<projeto>/                 # código do projeto, com o nome do módulo (pacote instalado pelo uv sync)
+migrations/                    # DDL numerado, aplicado pelo runner de migrations
 pyproject.toml, uv.lock        # dependências e regras de lint ([tool.ruff], [tool.sqlfluff])
 .pre-commit-config.yaml        # lint e varredura de segredos no commit
 .github/workflows/ci.yml       # lint + testes no GitHub Actions
 .env.example                   # variáveis de ambiente esperadas, sem valores
 compose.yaml                   # Postgres local para desenvolvimento
-docs/                          # requisitos, modelo, decisões (ADR)
+docs/                          # requisitos, modelo (diagrama e grão), decisões (ADR)
 ```
 
 O que é portável fica nos formatos abertos; os arquivos do Claude Code são symlinks para eles. Dois pontos continuam específicos de cada agente, porque **não existe padrão aberto** para eles:

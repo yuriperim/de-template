@@ -12,9 +12,9 @@
 
 ## Fluxo de trabalho
 1. Requisitos → `docs/requisitos/` (skill `requisitos-negocio`)
-2. Modelo de dados → `docs/modelo/` (skill `modelagem-dados`)
+2. Modelo de dados → `docs/modelo/` e `migrations/` (skill `modelagem-dados`)
 3. Infraestrutura → `docs/decisoes/` (skill `infra-dados`)
-4. Código → `src/`, `sql/` (skill `codigo-pipeline`), revisado com o checklist de `.agents/agents/revisor-pipeline.md` antes de ser considerado pronto: como subagent, se o agente suportar; senão, numa revisão separada, relendo o código do zero.
+4. Código → `src/`, `sql/` e, do MVP em diante, os artefatos de deploy definidos no ADR de infra (skill `codigo-pipeline`), revisado com o checklist de `.agents/agents/revisor-pipeline.md` antes de ser considerado pronto: como subagent, se o agente suportar; senão, numa revisão separada, relendo o código do zero.
 
 As skills seguem o padrão aberto Agent Skills e ficam em `.agents/skills/`.
 
